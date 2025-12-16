@@ -48,7 +48,7 @@ public class ProjectServiceImpl implements ProjectService {
     @Override
     public List<ProjectSummaryResponse> getUserProjects(Long userId) {
 
-        return projectRepository.findAllAccessibleById(userId)
+        return projectRepository.findAllAccessibleByUserId(userId)
                 .stream()
 //                .peek(p-> System.out.println(p.getUpdatedAt())) // logging
                 .map(projectMapper::toProjectSummaryResponse) //.map(project -> projectMapper.toProjectSummaryResponse(project))
@@ -89,6 +89,6 @@ public class ProjectServiceImpl implements ProjectService {
 
 //    INTERNAL FUNCTIONS
     public Project getAccessibleProjectById(Long id, Long userId){
-        return projectRepository.findAccessibleById(id,userId).orElseThrow();
+        return projectRepository.findAccessibleProjectById(id,userId).orElseThrow();
     }
 }

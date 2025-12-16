@@ -1,9 +1,8 @@
 package com.prafullsingh.lovable_clone.entity;
 
 import com.prafullsingh.lovable_clone.enums.ProjectRole;
-import lombok.AccessLevel;
-import lombok.Getter;
-import lombok.Setter;
+import jakarta.persistence.*;
+import lombok.*;
 import lombok.experimental.FieldDefaults;
 
 import java.time.Instant;
@@ -11,13 +10,27 @@ import java.time.Instant;
 @Getter
 @Setter
 @FieldDefaults(level = AccessLevel.PRIVATE)
+@Entity
+@AllArgsConstructor
+@NoArgsConstructor
+@Builder
+@Table(name = "project_members")
 public class ProjectMember {
 
-    ProjectMenberId id;
+    @EmbeddedId // we are not using @Id because we are using composite key
+    ProjectMemberId id;
+
+    @ManyToOne
+    @MapsId("projectId")
     Project project;
 
-    ProjectRole role;
+    @ManyToOne
+    @MapsId("userId")
     User user;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    ProjectRole role;
 
     Instant invitedAt;
     Instant acceptedAt;
