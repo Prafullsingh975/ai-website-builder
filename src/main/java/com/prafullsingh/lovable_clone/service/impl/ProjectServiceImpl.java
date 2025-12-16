@@ -5,6 +5,7 @@ import com.prafullsingh.lovable_clone.dto.project.ProjectResponse;
 import com.prafullsingh.lovable_clone.dto.project.ProjectSummaryResponse;
 import com.prafullsingh.lovable_clone.entity.Project;
 import com.prafullsingh.lovable_clone.entity.User;
+import com.prafullsingh.lovable_clone.error.ResourceNotFoundException;
 import com.prafullsingh.lovable_clone.mapper.ProjectMapper;
 import com.prafullsingh.lovable_clone.repository.ProjectRepository;
 import com.prafullsingh.lovable_clone.repository.UserRepository;
@@ -32,7 +33,7 @@ public class ProjectServiceImpl implements ProjectService {
     @Override
     public ProjectResponse createProject(ProjectRequest request, Long userId) {
 
-        User owner = userRepository.findById(userId).orElseThrow();
+        User owner = userRepository.findById(userId).orElseThrow(()->new ResourceNotFoundException("User",userId.toString()));
 
         Project project = Project.builder()
                 .name(request.name())
@@ -88,7 +89,7 @@ public class ProjectServiceImpl implements ProjectService {
     }
 
 //    INTERNAL FUNCTIONS
-    public Project getAccessibleProjectById(Long id, Long userId){
-        return projectRepository.findAccessibleProjectById(id,userId).orElseThrow();
+    public Project getAccessibleProjectById(Long projectId, Long userId){
+        return projectRepository.findAccessibleProjectById(projectId,userId).orElseThrow(()->new ResourceNotFoundException("Project",projectId.toString()));
     }
 }

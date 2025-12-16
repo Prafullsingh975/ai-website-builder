@@ -7,6 +7,7 @@ import com.prafullsingh.lovable_clone.entity.Project;
 import com.prafullsingh.lovable_clone.entity.ProjectMember;
 import com.prafullsingh.lovable_clone.entity.ProjectMemberId;
 import com.prafullsingh.lovable_clone.entity.User;
+import com.prafullsingh.lovable_clone.error.ResourceNotFoundException;
 import com.prafullsingh.lovable_clone.mapper.ProjectMemberMapper;
 import com.prafullsingh.lovable_clone.repository.ProjectMemberRepository;
 import com.prafullsingh.lovable_clone.repository.ProjectRepository;
@@ -23,7 +24,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 @Service
-@FieldDefaults(makeFinal = true,level = AccessLevel.PRIVATE)
+@FieldDefaults(makeFinal = true, level = AccessLevel.PRIVATE)
 @RequiredArgsConstructor
 @Transactional
 public class ProjectMemberServiceImpl implements ProjectMemberService {
@@ -34,7 +35,7 @@ public class ProjectMemberServiceImpl implements ProjectMemberService {
 
     @Override
     public List<MemberResponse> getProjectMembers(Long projectId, Long userId) {
-        Project project = getAccessibleProjectById(projectId,userId);
+        Project project = getAccessibleProjectById(projectId, userId);
 
         List<MemberResponse> memberResponseList = new ArrayList<>();
         memberResponseList.add(projectMemberMapper.toProjectMemberResponseFromOwner(project.getOwner()));
@@ -48,9 +49,9 @@ public class ProjectMemberServiceImpl implements ProjectMemberService {
 
     @Override
     public MemberResponse inviteMember(Long projectId, InviteMemberRequest request, Long userId) {
-        Project project = getAccessibleProjectById(projectId,userId);
+        Project project = getAccessibleProjectById(projectId, userId);
 
-        if(!project.getOwner().getId().equals(userId))
+        if (!project.getOwner().getId().equals(userId))
             throw new RuntimeException("Access denied");
 
         User invitee = userRepository.findByEmail(request.email()).orElseThrow();
@@ -58,7 +59,7 @@ public class ProjectMemberServiceImpl implements ProjectMemberService {
             throw new RuntimeException("Can not invite yourself");
 
         ProjectMemberId projectMemberId = new ProjectMemberId(projectId, invitee.getId());
-        if(projectMemberRepository.existsById(projectMemberId))
+        if (projectMemberRepository.existsById(projectMemberId))
             throw new RuntimeException("Already invited");
 
         ProjectMember member = ProjectMember.builder()
@@ -76,12 +77,12 @@ public class ProjectMemberServiceImpl implements ProjectMemberService {
 
     @Override
     public MemberResponse updateMemberRole(Long projectId, Long memberId, UpdateMemberRoleRequest request, Long userId) {
-        Project project = getAccessibleProjectById(projectId,userId);
+        Project project = getAccessibleProjectById(projectId, userId);
 
-        if(!project.getOwner().getId().equals(userId))
+        if (!project.getOwner().getId().equals(userId))
             throw new RuntimeException("Access denied");
 
-        ProjectMemberId projectMemberId = new ProjectMemberId(projectId,memberId);
+        ProjectMemberId projectMemberId = new ProjectMemberId(projectId, memberId);
         ProjectMember projectMember = projectMemberRepository.findById(projectMemberId).orElseThrow();
 
         projectMember.setRole(request.role());
@@ -92,19 +93,19 @@ public class ProjectMemberServiceImpl implements ProjectMemberService {
 
     @Override
     public void removeProjectMember(Long projectId, Long memberId, Long userId) {
-        Project project = getAccessibleProjectById(projectId,userId);
-        if(project.getOwner().getId().equals(userId))
+        Project project = getAccessibleProjectById(projectId, userId);
+        if (project.getOwner().getId().equals(userId))
             throw new RuntimeException("Access denied");
 
-        ProjectMemberId projectMemberId = new ProjectMemberId(projectId,memberId);
-        if(!projectMemberRepository.existsById(projectMemberId))
+        ProjectMemberId projectMemberId = new ProjectMemberId(projectId, memberId);
+        if (!projectMemberRepository.existsById(projectMemberId))
             throw new RuntimeException("Member not  found in the project");
 
         projectMemberRepository.deleteById(projectMemberId);
     }
 
-//    Internal Function
-public Project getAccessibleProjectById(Long projectId, Long userId) {
-    return projectRepository.findAccessibleProjectById(projectId, userId).orElseThrow();
-}
+    //    Internal Function
+    public Project getAccessibleProjectById(Long projectId, Long userId) {
+        return projectRepository.findAccessibleProjectById(projectId, userId).orElseThrow(() -> new ResourceNotFoundException("Project", projectId.toString()));
+    }
 }
