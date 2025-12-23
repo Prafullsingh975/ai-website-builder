@@ -13,7 +13,7 @@ import org.springframework.stereotype.Service;
 public class UserServiceImpl implements UserService, UserDetailsService {
     UserRepository userRepository;
     @Override
-    public UserProfileResponse getProfile(Long userId) {
+    public UserProfileResponse getProfile() {
         return null;
     }
 
