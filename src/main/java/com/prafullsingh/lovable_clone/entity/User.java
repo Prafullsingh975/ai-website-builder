@@ -5,8 +5,12 @@ import lombok.*;
 import lombok.experimental.FieldDefaults;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
+import org.springframework.security.core.GrantedAuthority;
+import org.springframework.security.core.userdetails.UserDetails;
 
 import java.time.Instant;
+import java.util.Collection;
+import java.util.List;
 
 @Getter
 @Setter
@@ -16,7 +20,7 @@ import java.time.Instant;
 @Builder
 @Table(name = "users")
 //@FieldDefaults(level = AccessLevel.PRIVATE)  //we can remove private if ye are using this will make private
-public class User {
+public class User implements UserDetails {
     @Id @GeneratedValue(strategy =  GenerationType.IDENTITY)
     private Long id;
 
@@ -31,4 +35,10 @@ public class User {
     private Instant updatedAt;
 
     private Instant deletedAt;
+
+
+    @Override
+    public Collection<? extends GrantedAuthority> getAuthorities() {
+        return List.of();
+    }
 }
